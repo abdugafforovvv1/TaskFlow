@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="./css/style.css">
+<title>Kanban Task Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen">
+  <div>
+    <div class="auth-logo">Task<em>Flow</em></div>
+    <div class="auth-sub" style="text-align:center">Frilanserlar uchun vazifa boshqaruvchi</div>
+  </div>
+
+  <div class="auth-box">
+    <div class="auth-tabs">
+      <div class="auth-tab on" id="tab-login" onclick="switchTab('login')">Kirish</div>
+      <div class="auth-tab" id="tab-reg" onclick="switchTab('reg')">Ro'yxatdan o'tish</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <input class="field" id="l-email" type="email" placeholder="Email">
+      <input class="field" id="l-pass" type="password" placeholder="Parol">
+      <div class="err" id="l-err">Email yoki parol noto'g'ri</div>
+      <button class="btn-main" onclick="doLogin()">Kirish</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-reg" style="display:none">
+      <input class="field" id="r-name" type="text" placeholder="Ism Familiya">
+      <input class="field" id="r-email" type="email" placeholder="Email">
+      <input class="field" id="r-pass" type="password" placeholder="Parol (min 4 belgi)">
+      <div class="err" id="r-err">Barcha maydonlarni to'ldiring</div>
+      <button class="btn-main" onclick="doRegister()">Ro'yxatdan o'tish</button>
+    </div>
+
+    <div class="demo-hint">
+      <p>Tez kirish uchun demo akkaunt tanlang:</p>
+      <div class="demo-chips">
+        <span class="chip" onclick="demoLogin('ali@mail.com','1234')">Ali Karimov</span>
+        <span class="chip" onclick="demoLogin('zulfiya@mail.com','1234')">Zulfiya Nazarova</span>
+        <span class="chip" onclick="demoLogin('bobur@mail.com','1234')">Bobur Toshmatov</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-logo">Task<em>Flow</em></div>
+
+    <div class="nav">
+      <button class="nav-btn on" id="nav-kanban" onclick="showPage('kanban')">📋 Mening Doskam</button>
+      <button class="nav-btn" id="nav-inbox" onclick="showPage('inbox')">
+        📥 Kiruvchi
+        <span class="nbadge" id="inbox-badge" style="display:none">0</span>
+      </button>
+      <button class="nav-btn" id="nav-send" onclick="showPage('send')">📤 Vazifa Yuborish</button>
+    </div>
+
+    <div class="hdr-right">
+      <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" title="Tema">🌙</button>
+      <div class="user-pill" id="user-pill">
+        <div class="av" id="hdr-av"></div>
+        <span class="user-pill-name" id="hdr-name"></span>
+      </div>
+      <button class="logout" onclick="doLogout()">Chiqish</button>
+    </div>
+  </div>
+
+  <!-- KANBAN PAGE -->
+  <div class="page kanban-page on" id="page-kanban">
+    <div class="toolbar">
+      <input class="srch" id="search-inp" type="text" placeholder="Vazifa qidirish..." oninput="renderBoard()">
+      <div class="fbtns">
+        <button class="fbtn on" data-p="All" onclick="setFilter(this)">Hammasi</button>
+        <button class="fbtn" data-p="High" onclick="setFilter(this)" style="color:var(--high)">🔴 Yuqori</button>
+        <button class="fbtn" data-p="Medium" onclick="setFilter(this)" style="color:var(--med)">🟡 O'rta</button>
+        <button class="fbtn" data-p="Low" onclick="setFilter(this)" style="color:var(--done)">🟢 Past</button>
+      </div>
+      <button class="add-task-btn" onclick="openModal()">+ Vazifa qo'shish</button>
+    </div>
+
+    <div class="board">
+      <div class="col" id="col-todo">
+        <div class="col-hd">
+          <div class="col-title">
+            <span class="cdot" style="background:var(--todo)"></span>
+            Bajarilmagan
+          </div>
+          <span class="ccnt" id="cnt-todo">0</span>
+        </div>
+        <div class="cards-area" id="cards-todo"
+          ondragover="onDragOver(event,'todo')"
+          ondragleave="onDragLeave(event)"
+          ondrop="onDrop(event,'todo')">
+        </div>
+      </div>
+
+      <div class="col" id="col-inprogress">
+        <div class="col-hd">
+          <div class="col-title">
+            <span class="cdot" style="background:var(--prog)"></span>
+            Jarayonda
+          </div>
+          <span class="ccnt" id="cnt-inprogress">0</span>
+        </div>
+        <div class="cards-area" id="cards-inprogress"
+          ondragover="onDragOver(event,'inprogress')"
+          ondragleave="onDragLeave(event)"
+          ondrop="onDrop(event,'inprogress')">
+        </div>
+      </div>
+
+      <div class="col" id="col-done">
+        <div class="col-hd">
+          <div class="col-title">
+            <span class="cdot" style="background:var(--done)"></span>
+            Bajarildi
+          </div>
+          <span class="ccnt" id="cnt-done">0</span>
+        </div>
+        <div class="cards-area" id="cards-done"
+          ondragover="onDragOver(event,'done')"
+          ondragleave="onDragLeave(event)"
+          ondrop="onDrop(event,'done')">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INBOX PAGE -->
+  <div class="page inbox-page" id="page-inbox">
+    <div class="page-hd">
+      📥 Kiruvchi vazifalar
+      <span id="inbox-sub"></span>
+    </div>
+    <div class="inbox-body" id="inbox-body"></div>
+  </div>
+
+  <!-- SEND PAGE -->
+  <div class="page send-page" id="page-send">
+    <div class="page-hd">📤 Boshqaga vazifa yuborish</div>
+    <div class="send-body">
+      <div class="user-list-col">
+        <h4>Foydalanuvchilar</h4>
+        <div id="users-list"></div>
+      </div>
+      <div class="task-form-col">
+        <h4>Vazifa ma'lumotlari</h4>
+        <div id="send-form-area"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h3 id="modal-title">Yangi vazifa</h3>
+    <label class="mlbl">Sarlavha</label>
+    <input class="minp" id="m-title" type="text" placeholder="Vazifa nomi...">
+    <label class="mlbl">Tavsif</label>
+    <textarea class="minp" id="m-desc" placeholder="Qisqacha tavsif..."></textarea>
+    <label class="mlbl">Muhimlilik darajasi</label>
+    <select class="minp" id="m-prio">
+      <option value="High">🔴 Yuqori (High)</option>
+      <option value="Medium" selected>🟡 O'rta (Medium)</option>
+      <option value="Low">🟢 Past (Low)</option>
+    </select>
+    <label class="mlbl">Ustun</label>
+    <select class="minp" id="m-col">
+      <option value="todo">Bajarilmagan</option>
+      <option value="inprogress">Jarayonda</option>
+      <option value="done">Bajarildi</option>
+    </select>
+    <div class="mbtns">
+      <button class="mbtn-sec" onclick="closeModal()">Bekor qilish</button>
+      <button class="mbtn-pri" onclick="saveTask()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot" id="toast-dot"></div>
+  <span id="toast-msg"></span>
+</div>
+
+<script src="./script/script.js"></script>
+</body>
+</html>
